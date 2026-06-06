@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { 
   LayoutDashboard, 
   BookOpen, 
@@ -15,16 +17,16 @@ import {
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { id: "courses", label: "My Courses", icon: BookOpen },
-  { id: "activity", label: "Activity", icon: TrendingUp },
-  { id: "profile", label: "Profile", icon: User },
-  { id: "settings", label: "Settings", icon: Settings },
+  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, href: "/" },
+  { id: "courses", label: "My Courses", icon: BookOpen, href: "/courses" },
+  { id: "activity", label: "Activity", icon: TrendingUp, href: "/activity" },
+  { id: "profile", label: "Profile", icon: User, href: "/profile" },
+  { id: "settings", label: "Settings", icon: Settings, href: "/settings" },
 ];
 
 export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
-  const [active, setActive] = useState("dashboard");
+  const pathname = usePathname();
 
   return (
     <>
@@ -59,12 +61,12 @@ export function Sidebar() {
         <nav className="flex-1 space-y-2 px-3 py-4">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isCurrent = active === item.id;
+            const isCurrent = pathname === item.href;
 
             return (
-              <button
+              <Link
                 key={item.id}
-                onClick={() => setActive(item.id)}
+                href={item.href}
                 className={cn(
                   "group relative flex w-full items-center rounded-xl p-3 text-sm font-medium transition-colors",
                   isCurrent ? "text-white" : "text-zinc-400 hover:text-white"
@@ -89,7 +91,7 @@ export function Sidebar() {
                     {item.label}
                   </motion.span>
                 )}
-              </button>
+              </Link>
             );
           })}
         </nav>
@@ -106,12 +108,12 @@ export function Sidebar() {
       <nav className="fixed bottom-0 left-0 z-50 flex h-16 w-full items-center justify-around border-t border-card-border bg-background/80 px-4 backdrop-blur-lg md:hidden">
         {navItems.slice(0, 4).map((item) => {
           const Icon = item.icon;
-          const isCurrent = active === item.id;
+          const isCurrent = pathname === item.href;
 
           return (
-            <button
+            <Link
               key={item.id}
-              onClick={() => setActive(item.id)}
+              href={item.href}
               className="relative flex flex-col items-center justify-center gap-1 p-2"
             >
               {isCurrent && (
@@ -122,7 +124,7 @@ export function Sidebar() {
                 />
               )}
               <Icon size={20} className={cn(isCurrent ? "text-accent-primary" : "text-zinc-500")} />
-            </button>
+            </Link>
           );
         })}
       </nav>
