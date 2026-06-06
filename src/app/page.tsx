@@ -26,7 +26,8 @@ async function DashboardData() {
       .select('*')
       .order('created_at', { ascending: false });
     
-    if (data && !error) {
+    // Only switch off demo mode if we actually got data back
+    if (data && data.length > 0 && !error) {
       courses = data;
       isDemo = false;
     }
