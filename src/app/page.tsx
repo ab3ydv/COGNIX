@@ -19,6 +19,7 @@ async function DashboardData() {
   const supabase = await createClient();
   let courses = MOCK_COURSES;
   let isDemo = true;
+  let connectionError = null;
 
   if (supabase) {
     const { data, error } = await supabase
@@ -26,25 +27,45 @@ async function DashboardData() {
       .select('*')
       .order('created_at', { ascending: false });
     
-    // Only switch off demo mode if we actually got data back
-    if (data && data.length > 0 && !error) {
+    if (error) {
+      console.error("Supabase Query Error:", error);
+      connectionError = error.message;
+    } else if (data && data.length > 0) {
       courses = data;
       isDemo = false;
+    } else if (data && data.length === 0) {
+      // Keys are working, but table is empty
+      isDemo = false;
+      courses = []; 
     }
   }
 
   return (
     <div className="relative">
-      {isDemo && (
+      {isDemo && !connectionError && (
         <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-500 border border-amber-500/20">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
           </span>
-          Demo Mode (Supabase not connected)
+          Demo Mode (Credentials missing)
         </div>
       )}
-      <BentoGrid courses={courses} />
+
+      {connectionError && (
+        <div className="mb-6 rounded-2xl bg-red-500/10 p-4 border border-red-500/20 text-red-500 text-sm">
+          <strong>Supabase Error:</strong> {connectionError}
+          <p className="mt-1 text-xs text-red-400/80">Check if your 'courses' table exists and your API keys are correct.</p>
+        </div>
+      )}
+
+      {courses.length === 0 && !isDemo && !connectionError ? (
+        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-zinc-800 bg-zinc-900/20 p-12 text-center">
+          <p className="text-zinc-500">No courses found in your database. Insert some rows to see them here!</p>
+        </div>
+      ) : (
+        <BentoGrid courses={courses} />
+      )}
     </div>
   );
 }
